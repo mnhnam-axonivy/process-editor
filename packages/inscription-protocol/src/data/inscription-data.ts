@@ -83,11 +83,24 @@ export interface InscriptionActionArgs {
     | 'openEndPage'
     | 'openCms'
     | 'openPage'
-    | 'openProgram';
+    | 'openProgram'
+    | 'extensionAction';
   context: InscriptionElementContext;
   payload: string;
 }
-export type InscriptionActionArgsPayload = OpenActionPayload;
+export type InscriptionActionArgsPayload = OpenActionPayload | ExtensionActionPayload;
+/** A button of a program element mask: the action of an editor extension, e.g. a VS Code command of it. */
+export interface ExtensionActionPayload {
+  extensionId: string;
+  actionId: string;
+}
+export const isExtensionActionPayload = (obj: unknown): obj is ExtensionActionPayload =>
+  typeof obj === 'object' &&
+  obj !== null &&
+  'extensionId' in obj &&
+  typeof obj.extensionId === 'string' &&
+  'actionId' in obj &&
+  typeof obj.actionId === 'string';
 export interface OpenActionPayload {
   project: string;
   selection?: string;
