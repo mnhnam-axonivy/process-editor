@@ -8,9 +8,10 @@ import type {
   Label as WidgetLabel
 } from '@axonivy/process-editor-inscription-protocol';
 import { IVY_SCRIPT_TYPES } from '@axonivy/process-editor-inscription-protocol';
-import { Field, Label, Message } from '@axonivy/ui-components';
+import { Button, Field, Label, Message } from '@axonivy/ui-components';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { useTranslation } from 'react-i18next';
+import { useAction } from '../../../../context/useAction';
 import { useEditorContext } from '../../../../context/useEditorContext';
 import { useMeta } from '../../../../context/useMeta';
 import { useValidations } from '../../../../context/useValidation';
@@ -67,10 +68,22 @@ const ConfigurationPart = () => {
   );
 };
 
+// a label like `button: New DMN Rule | axonivy.dmn-rule-engine+dmnRuleEngine.newDmnRule` runs the action of an extension
+const EXTENSION_BUTTON = /^button:\s*(.+?)\s*\|\s*([\w.-]+)\+([\w.-]+)$/;
+
+const ExtensionButton = ({ label, extensionId, actionId }: { label: string; extensionId: string; actionId: string }) => {
+  const action = useAction('extensionAction');
+  return <Button onClick={() => action({ extensionId, actionId })}>{label}</Button>;
+};
+
 const Widget = ({ widget }: { widget: Widget }) => {
   const { config, updateUserConfig } = useConfigurationData();
   if (isLabel(widget)) {
     const message = widget.text;
+    const button = EXTENSION_BUTTON.exec(message.trim());
+    if (button?.[1] && button[2] && button[3]) {
+      return <ExtensionButton label={button[1]} extensionId={button[2]} actionId={button[3]} />;
+    }
 
     if (widget.multiline) {
       const sentences = message.split('\n');
